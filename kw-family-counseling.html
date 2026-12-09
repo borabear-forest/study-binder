@@ -177,9 +177,6 @@ details.sx > summary{border:0;background:var(--accent-soft);color:var(--accent-i
 .mchip{border:1px solid var(--line);background:var(--paper);color:var(--accent-ink);border-radius:var(--r);padding:5px 14px;font-size:14px;font-weight:600}
 .sa-head{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.sa-head h2{margin:0;font-size:17px}
 #sa{padding-top:6px}
-.sa-cats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
-.sa-cat{border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:var(--r);padding:5px 13px;font-size:14px}
-.sa-cat.on{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-ink);font-weight:600}
 .sa-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin:4px 2px 4px}
 .sa-bar .sp{flex:1}.sa-bar button{border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:var(--r);font-size:13px;padding:4px 12px}
 .sa-bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -195,8 +192,6 @@ details.sx > summary{border:0;background:var(--accent-soft);color:var(--accent-i
 .sa-self{margin-top:8px;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
 .sa-self button{border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:var(--r);font-size:13px;padding:3px 12px}
 .sa-self button.on-ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-soft);font-weight:700}.sa-self button.on-no{background:var(--no-soft);color:var(--no);border-color:var(--no-soft);font-weight:700}
-.sa-src{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--faint)}
-.sa-src button{border:0;background:var(--accent-soft);color:var(--accent-ink);border-radius:var(--r);font-size:13px;padding:4px 11px}
 .card.flash{outline:2px solid var(--accent);outline-offset:2px}
 .sa-mode,.sa-mode body{background:#fff!important;color:#111}
 .sa-mode header.top{background:#fff;border-bottom:1px solid #111}
@@ -207,14 +202,14 @@ details.sx > summary{border:0;background:var(--accent-soft);color:var(--accent-i
 #sa .sac,#sa .sa-res{background:#fff}
 #sa .sac{border:1px solid #111}
 #sa .sa-res{border-top:1px solid #111;border-radius:0;padding:10px 0 0;margin-top:12px}
-#sa .sa-cat,#sa .sa-bar button,#sa .sa-self button,#sa .sa-src button,#sa .mchip,#sa .sac input{border:1px solid #111;background:#fff;color:#111}
-#sa .sa-cat.on,#sa .sa-bar button.on{background:#111;color:#fff}
+#sa .sa-bar button,#sa .sa-self button,#sa .mchip,#sa .sac input{border:1px solid #111;background:#fff;color:#111}
+#sa .sa-bar button.on{background:#111;color:#fff}
 #sa .sac .row button{background:#111;color:#fff}
 #sa .sa-v.ok{border:1px solid #111;padding:0 6px}#sa .sa-v.no{background:#111;color:#fff;padding:0 6px}
 #sa .sa-self button.on-ok{background:#111;color:#fff;font-weight:700}#sa .sa-self button.on-no{background:#fff;color:#111;font-weight:700;text-decoration:line-through}
 #sa .sa-en,#sa .sa-sc,#sa .no{color:#444}
-#sa .sa-src{display:block;margin-top:14px;font-size:14px;color:#111}
-#sa .sa-oqh{font-weight:700;border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:2px}
+#sa #sa .sa-src{margin-top:14px}
+#sa .sa-oqh{display:block;width:100%;text-align:left;font-weight:700;border:1px solid #111;background:#fff;color:#111;padding:8px 12px;font-size:14px}
 #sa .sa-oq{padding:10px 0;border-bottom:1px solid #ccc}
 #sa .sa-oqm{font-size:12.5px;color:#555}#sa .sa-oqm button{margin-left:6px;border:1px solid #111;background:#fff;color:#111;font-size:12px;padding:1px 8px}
 #sa .sa-oqs{font-weight:700;margin:3px 0}#sa .sa-oqb{border:1px solid #111;padding:4px 10px;margin:4px 0;font-size:13.5px}
@@ -437,14 +432,15 @@ function saCheck(c){
   if (hit && rec===undefined){ saRec[k]=1; saSave(); res.querySelector('[data-v="1"]').classList.add('on-ok'); }
   const src = res.querySelector('.sa-src');
   if (d.rf && d.rf.length){
-    const h = document.createElement('div'); h.className = 'sa-oqh'; h.textContent = '근거 기출 ' + d.rf.length + '문항'; src.appendChild(h);
+    const h = document.createElement('button'); h.className = 'sa-oqh'; h.dataset.oqt = '1'; h.textContent = '근거 기출 ' + d.rf.length + '문항 펼치기 ▾'; src.appendChild(h);
+    const wrapq = document.createElement('div'); wrapq.className = 'sa-oqw'; wrapq.hidden = true; src.appendChild(wrapq);
     d.rf.forEach(([y,n]) => {
       const q = QUESTIONS.find(x => qid(x)===y+'-'+n); if (!q) return;
       const w = document.createElement('div'); w.className = 'sa-oq';
       const box = q.box ? '<div class="sa-oqb">' + q.box.map(l => '<div>'+esc(l)+'</div>').join('') + '</div>' : '';
       const opts = q.o.map((t,i) => '<div class="sa-oqo'+(i+1===q.a?' r':'')+'">'+MARKS[i]+' '+esc(t)+(i+1===q.a?'  ← 정답':'')+'</div>').join('');
       w.innerHTML = '<div class="sa-oqm">'+esc(q.y)+' · '+q.n+'번 · '+esc(q.topic)+' <button data-go="'+y+'-'+n+'">기출 화면에서 보기</button></div><div class="sa-oqs">'+esc(q.q)+'</div>'+box+opts+'<div class="sa-oqe">'+esc(q.ex)+'</div>';
-      src.appendChild(w);
+      wrapq.appendChild(w);
     });
   }
 }
@@ -467,6 +463,7 @@ function setMode(m){
 }
 document.addEventListener('click', e => {
   const mc = e.target.closest('.mchip'); if (mc){ setMode(mc.dataset.m); return; }
+  const tgq = e.target.closest('[data-oqt]'); if (tgq){ const w = tgq.nextElementSibling; w.hidden = !w.hidden; tgq.textContent = tgq.textContent.replace(w.hidden?'접기 ▴':'펼치기 ▾', w.hidden?'펼치기 ▾':'접기 ▴'); return; }
   const go = e.target.closest('[data-go]'); if (go){ gotoQ(go.dataset.go); return; }
   const sb = e.target.closest('[data-sa]');
   if (sb){ const a = sb.dataset.sa;
