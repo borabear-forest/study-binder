@@ -196,7 +196,7 @@ details.sx > summary{border:0;background:var(--accent-soft);color:var(--accent-i
 .sa-mode,.sa-mode body{background:#fff!important;color:#111}
 .sa-mode header.top{background:#fff;border-bottom:1px solid #111}
 .sa-mode header.top h1{color:#111}.sa-mode header.top .back{color:#555}
-.sa-h{margin:30px 2px 4px;font-size:16px;font-weight:700;border-bottom:2px solid #111;padding-bottom:4px}
+.sa-h{display:block;width:100%;text-align:left;margin:22px 0 0;font-size:16px;font-weight:700;border:0;border-bottom:2px solid #111;background:#fff;color:#111;padding:6px 2px}
 .sa-empty{padding:30px 4px;color:var(--faint)}
 #sa{--line:#111;--paper:#fff;--soft:#fff;--ink:#111;--sub:#111;--faint:#555;--accent:#111;--accent-ink:#111;--accent-soft:#fff;--ok:#111;--ok-soft:#fff;--no:#111;--no-soft:#fff;--r:0px;color:#111}
 #sa .sac,#sa .sa-res{background:#fff}
@@ -404,19 +404,19 @@ function saRender(){
   let arr = saWrongOnly ? all.filter(x=>saRec[saKey(x.d)]===0) : all;
   if (saOrder) arr = arr.slice().sort((a,b)=>saOrder[a.i]-saOrder[b.i]);
   wrap.innerHTML = `<div class="sa-head"><button class="mchip" data-m="q">‹ 기출 문제로</button><h2>단답 대비</h2></div>
-   <div class="sa-bar"><span>맞음 <b>${r}</b> · 틀림 <b>${w}</b> · 전체 ${all.length}</span><span class="sp"></span><button data-sa="shuf">${saOrder?'순서대로':'섞기'}</button><button data-sa="wrong" class="${saWrongOnly?'on':''}">틀린 것만</button><button data-sa="reset">기록 지우기</button></div>
+   <div class="sa-bar"><span>맞음 <b>${r}</b> · 틀림 <b>${w}</b> · 전체 ${all.length}</span><span class="sp"></span><button data-sa="fold">모두 접기</button><button data-sa="shuf">${saOrder?'순서대로':'섞기'}</button><button data-sa="wrong" class="${saWrongOnly?'on':''}">틀린 것만</button><button data-sa="reset">기록 지우기</button></div>
    <div id="sa-list"></div>`;
   const list = wrap.querySelector('#sa-list');
   if (!arr.length) list.innerHTML = '<div class="sa-empty">해당하는 문제가 없어.</div>';
-  let last = '', n = 0;
+  let last = '', n = 0, secBox = list;
   arr.forEach(x => {
     const d = x.d;
-    if (!saOrder && d.cat !== last){ last = d.cat; const h = document.createElement('h3'); h.className = 'sa-h'; h.textContent = saCatLabel(d.cat); list.appendChild(h); }
+    if (!saOrder && d.cat !== last){ last = d.cat; const h = document.createElement('button'); h.className = 'sa-h'; h.dataset.sah = '1'; h.textContent = saCatLabel(d.cat) + ' ▴'; list.appendChild(h); secBox = document.createElement('div'); list.appendChild(secBox); }
     n++;
     const c = document.createElement('article'); c.className='sac'; c.dataset.i = x.i;
     c.innerHTML = `<div class="no">${n}</div><div class="sq"></div><div class="row"><input placeholder="정답 입력" autocomplete="off"><button>확인</button></div><div class="sa-res" hidden></div>`;
     c.querySelector('.sq').textContent = d.q;
-    list.appendChild(c);
+    (saOrder ? list : secBox).appendChild(c);
   });
 }
 function saCheck(c){
@@ -461,13 +461,16 @@ function setMode(m){
   if (m==='sa') saRender();
   window.scrollTo(0,0);
 }
+function setSec(h, hide){ h.nextElementSibling.hidden = hide; h.textContent = h.textContent.replace(/ [▴▾]$/, hide ? ' ▾' : ' ▴'); }
 document.addEventListener('click', e => {
+  const sh = e.target.closest('[data-sah]'); if (sh){ setSec(sh, !sh.nextElementSibling.hidden); return; }
   const mc = e.target.closest('.mchip'); if (mc){ setMode(mc.dataset.m); return; }
   const tgq = e.target.closest('[data-oqt]'); if (tgq){ const w = tgq.nextElementSibling; w.hidden = !w.hidden; tgq.textContent = tgq.textContent.replace(w.hidden?'접기 ▴':'펼치기 ▾', w.hidden?'펼치기 ▾':'접기 ▴'); return; }
   const go = e.target.closest('[data-go]'); if (go){ gotoQ(go.dataset.go); return; }
   const sb = e.target.closest('[data-sa]');
   if (sb){ const a = sb.dataset.sa;
     if (a==='shuf'){ saOrder = saOrder ? null : SA.map(()=>Math.random()); saRender(); }
+    else if (a==='fold'){ const hs = [...document.querySelectorAll('.sa-h')]; const fold = hs.some(h => !h.nextElementSibling.hidden); hs.forEach(h => setSec(h, fold)); sb.textContent = fold ? '모두 펼치기' : '모두 접기'; }
     else if (a==='wrong'){ saWrongOnly = !saWrongOnly; saRender(); }
     else if (a==='reset'){ if (confirm('단답 기록을 모두 지울까?')){ saRec = {}; saSave(); saRender(); } }
     return; }
